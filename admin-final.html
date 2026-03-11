@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Admin Panel — VideoHub Pro</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0812;--bg2:#0e0b1e;--bg3:#13102a;
+  --card:rgba(255,255,255,0.04);
+  --card-border:rgba(139,92,246,0.18);
+  --card-hover:rgba(139,92,246,0.08);
+  --purple:#8b5cf6;--purple2:#a78bfa;--purple3:#c4b5fd;
+  --pink:#ec4899;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--blue:#3b82f6;
+  --text:rgba(255,255,255,0.92);--text2:rgba(255,255,255,0.5);--text3:rgba(255,255,255,0.22);
+  --input-bg:rgba(139,92,246,0.07);--input-border:rgba(139,92,246,0.2);
+  --header-h:60px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  background:var(--bg);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--text);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::-webkit-scrollbar{width:4px;}
+body::-webkit-scrollbar-track{background:transparent;}
+body::-webkit-scrollbar-thumb{background:rgba(139,92,246,.3);border-radius:99px;}
+
+/* ── BG MESH ── */
+.bg-mesh{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 5%, rgba(109,40,217,.13) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 30% at 90% 90%, rgba(236,72,153,.08) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(139,92,246,.04) 0%,transparent 100%);
+}
+
+/* ── AUTH GATE ── */
+#auth-gate{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:0;
+}
+#auth-gate.hidden{display:none;}
+
+.gate-card{
+  width:min(360px,92vw);
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(139,92,246,.2);
+  border-radius:28px;
+  padding:40px 32px;
+  text-align:center;
+  box-shadow:0 32px 80px rgba(0,0,0,.5),0 0 0 1px rgba(139,92,246,.07);
+  position:relative;overflow:hidden;
+}
+.gate-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(139,92,246,.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+.gate-logo{
+  font-family:'Playfair Display',serif;
+  font-size:26px;font-weight:900;
+  color:#fff;margin-bottom:6px;
+}
+.gate-logo .accent{color:var(--purple2);}
+.gate-sub{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:32px;}
+.gate-icon{
+  width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(109,40,217,.3),rgba(139,92,246,.15));
+  border:1px solid rgba(139,92,246,.3);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 24px;
+  font-size:28px;color:var(--purple2);
+}
+.gate-title{font-size:18px;font-weight:900;margin-bottom:7px;}
+.gate-desc{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:28px;line-height:1.6;}
+
+.btn-google{
+  width:100%;padding:14px 20px;border-radius:16px;
+  background:linear-gradient(135deg,#6d28d9,#9333ea);
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:13px;
+  letter-spacing:.04em;
+  box-shadow:0 8px 24px rgba(109,40,217,.4);
+  transition:transform .18s,box-shadow .18s;
+}
+.btn-google:active{transform:scale(.97);}
+.btn-google i{font-size:15px;}
+
+/* ── HEADER ── */
+#top-bar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  height:var(--header-h);
+  background:rgba(10,8,18,.95);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--card-border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;
+  display:none;
+}
+#top-bar.show{display:flex;}
+.bar-logo{
+  font-family:'Playfair Display',serif;
+  font-size:18px;font-weight:900;color:var(--text);
+}
+.bar-logo .accent{color:var(--purple2);}
+.bar-right{display:flex;align-items:center;gap:10px;}
+.bar-user{
+  display:flex;align-items:center;gap:8px;
+  background:var(--input-bg);border:1px solid var(--card-border);
+  border-radius:12px;padding:6px 12px 6px 6px;
+}
+.bar-av{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid var(--purple);}
+.bar-av-letter{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6d28d9,#9333ea);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;flex-shrink:0;}
+.bar-name{font-size:11px;font-weight:700;color:var(--text);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.btn-logout{
+  padding:7px 14px;border-radius:10px;
+  background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);
+  color:#ef4444;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:11px;font-weight:800;letter-spacing:.04em;cursor:pointer;
+  transition:background .15s;
+}
+.btn-logout:hover{background:rgba(239,68,68,.18);}
+
+/* ── MAIN ── */
+#app{
+  display:none;
+  padding-top:calc(var(--header-h) + 20px);
+  padding-bottom:60px;
+  max-width:860px;margin:0 auto;
+  padding-left:16px;padding-right:16px;
+}
+#app.show{display:block;}
+
+/* ── SECTION TABS ── */
+.tabs{
+  display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
+  margin-bottom:22px;padding-bottom:2px;
+}
+.tabs::-webkit-scrollbar{display:none;}
+.tab-btn{
+  flex-shrink:0;padding:8px 18px;border-radius:99px;
+  font-size:11px;font-weight:800;letter-spacing:.05em;
+  border:1.5px solid var(--card-border);
+  background:var(--card);color:var(--text2);
+  cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;
+  transition:all .18s;
+}
+.tab-btn.active{
+  background:linear-gradient(135deg,#6d28d9,#9333ea);
+  color:#fff;border-color:transparent;
+  box-shadow:0 4px 14px rgba(109,40,217,.4);
+}
+
+/* ── PANELS ── */
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* ── CARDS ── */
+.glass{
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:22px;
+  padding:24px;
+  margin-bottom:16px;
+  position:relative;overflow:hidden;
+}
+.glass::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(139,92,246,.3),transparent);
+}
+.card-title{
+  font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:18px;
+  display:flex;align-items:center;gap:8px;
+}
+.card-title-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+
+/* ── INPUTS ── */
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
+input[type="text"],input[type="url"],input[type="number"],select,textarea{
+  width:100%;padding:12px 14px;
+  background:var(--input-bg);
+  border:1.5px solid var(--input-border);
+  border-radius:13px;
+  color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13px;font-weight:600;
+  outline:none;
+  transition:border-color .18s,box-shadow .18s;
+  appearance:none;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:rgba(139,92,246,.55);
+  box-shadow:0 0 0 3px rgba(139,92,246,.1);
+}
+input::placeholder,textarea::placeholder{color:var(--text3);font-weight:500;}
+select{cursor:pointer;}
+select option{background:#1a1530;color:#fff;}
+textarea{resize:vertical;min-height:70px;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:500px){.grid2{grid-template-columns:1fr;}}
+
+/* ── BUTTONS ── */
+.btn-primary{
+  width:100%;padding:14px;border-radius:14px;
+  background:linear-gradient(135deg,#6d28d9,#9333ea);
+  border:none;color:#fff;
+  font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;
+  font-size:13px;letter-spacing:.06em;
+  cursor:pointer;
+  box-shadow:0 6px 20px rgba(109,40,217,.35);
+  transition:transform .15s,box-shadow .15s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-primary:active{transform:scale(.98);box-shadow:none;}
+.btn-success{
+  width:100%;padding:14px;border-radius:14px;
+  background:linear-gradient(135deg,#047857,#10b981);
+  border:none;color:#fff;
+  font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;
+  font-size:13px;letter-spacing:.06em;
+  cursor:pointer;
+  box-shadow:0 6px 20px rgba(16,185,129,.3);
+  transition:transform .15s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-success:active{transform:scale(.98);}
+.btn-sm{
+  padding:7px 14px;border-radius:10px;font-size:11px;font-weight:800;
+  border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;
+  display:inline-flex;align-items:center;gap:5px;
+  transition:transform .12s,opacity .12s;
+}
+.btn-sm:active{transform:scale(.94);}
+.btn-edit{background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.25);}
+.btn-del{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2);}
+.btn-add{
+  padding:11px 20px;border-radius:12px;
+  background:var(--input-bg);border:1.5px solid var(--input-border);
+  color:var(--purple2);font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:12px;
+  cursor:pointer;letter-spacing:.04em;
+  transition:background .15s;
+  display:inline-flex;align-items:center;gap:7px;
+}
+.btn-add:hover{background:rgba(139,92,246,.14);}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#1a1530;border:1px solid rgba(139,92,246,.3);
+  color:var(--text);padding:11px 20px;border-radius:14px;
+  font-size:12px;font-weight:700;z-index:9000;
+  white-space:nowrap;
+  opacity:0;pointer-events:none;
+  transition:opacity .22s,transform .22s;
+  box-shadow:0 8px 28px rgba(0,0,0,.5);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.ok i{color:var(--green);}
+#toast.err i{color:var(--red);}
+
+/* ── CATEGORY CHIPS ── */
+.cat-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;}
+.cat-chip{
+  display:flex;align-items:center;gap:7px;
+  background:var(--input-bg);border:1.5px solid var(--card-border);
+  border-radius:99px;padding:6px 13px 6px 11px;
+  font-size:11px;font-weight:800;color:var(--text2);
+}
+.cat-chip-del{
+  width:16px;height:16px;border-radius:50%;background:rgba(239,68,68,.15);
+  border:none;cursor:pointer;color:#f87171;font-size:9px;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ── INVENTORY ITEMS ── */
+.inv-item{
+  display:flex;align-items:center;gap:14px;
+  padding:14px;border-radius:16px;
+  background:rgba(255,255,255,.025);
+  border:1px solid var(--card-border);
+  margin-bottom:10px;
+  transition:background .15s;
+}
+.inv-item:last-child{margin-bottom:0;}
+.inv-thumb{
+  width:60px;height:38px;border-radius:9px;
+  object-fit:cover;flex-shrink:0;
+  background:var(--bg3);
+}
+.inv-info{flex:1;min-width:0;}
+.inv-title{font-size:12px;font-weight:800;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:3px;}
+.inv-meta{display:flex;align-items:center;gap:10px;}
+.inv-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 8px;border-radius:99px;
+}
+.badge-views{background:rgba(139,92,246,.12);color:var(--purple2);border:1px solid rgba(139,92,246,.2);}
+.badge-cat{background:rgba(16,185,129,.1);color:#34d399;border:1px solid rgba(16,185,129,.18);}
+.inv-actions{display:flex;gap:6px;flex-shrink:0;}
+
+/* ── MODAL ── */
+#modal{
+  position:fixed;inset:0;z-index:8000;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(10px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+#modal.show{display:flex;}
+.modal-box{
+  background:#0e0b1e;border:1px solid rgba(139,92,246,.25);
+  border-radius:24px;padding:24px;
+  width:min(480px,100%);max-height:85vh;overflow-y:auto;
+  position:relative;
+}
+.modal-box::-webkit-scrollbar{display:none;}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;
+}
+.modal-title{font-size:13px;font-weight:900;letter-spacing:.06em;color:var(--text);}
+.modal-close{
+  width:30px;height:30px;border-radius:9px;
+  background:rgba(255,255,255,.06);border:1px solid var(--card-border);
+  color:var(--text2);cursor:pointer;font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ── STATS STRIP ── */
+.stats-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  margin-bottom:16px;
+}
+.stat-box{
+  background:var(--card);border:1px solid var(--card-border);
+  border-radius:16px;padding:14px;text-align:center;
+}
+.stat-num{font-size:22px;font-weight:900;line-height:1;margin-bottom:4px;}
+.stat-lbl{font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;}
+.col-v{color:var(--purple2);}
+.col-g{color:var(--green);}
+.col-a{color:var(--amber);}
+
+/* ── LOADING SKELETON ── */
+.skel{
+  background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.08) 50%,rgba(255,255,255,.04) 75%);
+  background-size:200% 100%;
+  animation:skelAnim 1.5s ease-in-out infinite;
+  border-radius:8px;
+}
+@keyframes skelAnim{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+/* ── AD NETWORK BOX ── */
+.net-box{
+  border:1.5px solid var(--input-border);border-radius:14px;padding:14px;
+  margin-top:6px;display:none;
+}
+.net-box.show{display:block;}
+
+/* ── SECTION DIVIDER ── */
+.sdiv{height:1px;background:var(--card-border);margin:20px 0;}
+
+/* ── EMPTY STATE ── */
+.empty-state{
+  text-align:center;padding:40px 20px;
+  color:var(--text3);
+}
+.empty-state i{font-size:36px;display:block;margin-bottom:12px;opacity:.35;}
+.empty-state p{font-size:12px;font-weight:600;}
+</style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+<div id="toast"><i class="fas fa-check-circle"></i> <span id="toast-msg">Saved!</span></div>
+
+<!-- ═══════════════════════════════════════
+     AUTH GATE
+════════════════════════════════════════ -->
+<div id="auth-gate">
+  <div class="gate-card">
+    <div class="gate-logo">Video<span class="accent">Hub</span></div>
+    <div class="gate-sub">Admin Control Panel</div>
+    <div class="gate-icon"><i class="fas fa-shield-halved"></i></div>
+    <div class="gate-title">Secure Access Required</div>
+    <div class="gate-desc">Sign in with your admin credentials to access the dashboard.</div>
+    <div class="field" style="text-align:left;margin-bottom:10px;">
+      <label style="display:block;font-size:10px;font-weight:800;color:rgba(255,255,255,0.22);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;">Email</label>
+      <input type="email" id="loginEmail" placeholder="admin@example.com" style="width:100%;padding:12px 14px;background:rgba(139,92,246,0.07);border:1.5px solid rgba(139,92,246,0.2);border-radius:13px;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;outline:none;">
+    </div>
+    <div class="field" style="text-align:left;margin-bottom:20px;">
+      <label style="display:block;font-size:10px;font-weight:800;color:rgba(255,255,255,0.22);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;">Password</label>
+      <input type="password" id="loginPassword" placeholder="••••••••" style="width:100%;padding:12px 14px;background:rgba(139,92,246,0.07);border:1.5px solid rgba(139,92,246,0.2);border-radius:13px;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;outline:none;">
+    </div>
+    <div id="loginError" style="font-size:11px;color:#f87171;font-weight:700;margin-bottom:12px;display:none;"></div>
+    <button class="btn-google" id="loginBtn">
+      <i class="fas fa-right-to-bracket"></i> Login
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TOP BAR
+════════════════════════════════════════ -->
+<div id="top-bar">
+  <div class="bar-logo">Video<span class="accent">Hub</span> <span style="font-size:11px;font-weight:700;color:var(--text3);font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:.04em;">ADMIN</span></div>
+  <div class="bar-right">
+    <div class="bar-user">
+      <div class="bar-av-letter" id="bar-av-letter">A</div>
+      <img id="bar-av-img" class="bar-av" src="" alt="" style="display:none;">
+      <span class="bar-name" id="bar-name">Admin</span>
+    </div>
+    <button class="btn-logout" id="logoutBtn"><i class="fas fa-right-from-bracket"></i></button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MAIN APP
+════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('settings')"><i class="fas fa-gear"></i> Settings</button>
+    <button class="tab-btn" onclick="switchTab('categories')"><i class="fas fa-tags"></i> Categories</button>
+    <button class="tab-btn" onclick="switchTab('publish')"><i class="fas fa-cloud-arrow-up"></i> Publish</button>
+    <button class="tab-btn" onclick="switchTab('inventory')"><i class="fas fa-layer-group"></i> Inventory</button>
+  </div>
+
+  <!-- ─── SETTINGS PANEL ─── -->
+  <div class="panel active" id="panel-settings">
+    <div class="glass">
+      <div class="card-title"><span class="card-title-dot" style="background:var(--purple2);"></span>Site Configuration</div>
+
+      <div class="grid2">
+        <div class="field">
+          <label>Site / Logo Name</label>
+          <input type="text" id="siteName" placeholder="VideoHub Pro">
+        </div>
+        <div class="field">
+          <label>Trending Section Title</label>
+          <input type="text" id="headingText" placeholder="Trending Now">
+        </div>
+        <div class="field">
+          <label>Support Channel Link</label>
+          <input type="url" id="supportLink" placeholder="https://t.me/...">
+        </div>
+        <div class="field">
+          <label>Tutorial Video Link</label>
+          <input type="url" id="tutorialLink" placeholder="https://...">
+        </div>
+      </div>
+
+      <div class="sdiv"></div>
+      <div class="card-title"><span class="card-title-dot" style="background:var(--pink);"></span>Ad Network</div>
+
+      <div class="field">
+        <label>Active Network</label>
+        <select id="activeNetwork" onchange="toggleAdBoxes()">
+          <option value="adsgram">AdsGram</option>
+          <option value="monetag">Monetag</option>
+        </select>
+      </div>
+
+      <div class="net-box show" id="box-adsgram">
+        <div class="field" style="margin-bottom:0;">
+          <label><i class="fas fa-bullhorn" style="color:var(--purple2);margin-right:5px;"></i>AdsGram Block ID</label>
+          <input type="text" id="adsgramId" placeholder="Enter AdsGram Block ID">
+        </div>
+      </div>
+
+      <div class="net-box" id="box-monetag">
+        <div class="field" style="margin-bottom:0;">
+          <label><i class="fas fa-bullhorn" style="color:var(--pink);margin-right:5px;"></i>Monetag Zone ID</label>
+          <input type="text" id="monetagId" placeholder="Enter Monetag Zone ID">
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:14px;">
+        <label><i class="fas fa-hourglass-half" style="color:var(--amber);margin-right:5px;"></i>Ad Countdown Timer (seconds)</label>
+        <input type="number" id="timerVal" placeholder="10" min="0">
+      </div>
+
+      <div class="sdiv"></div>
+      <button class="btn-primary" id="saveSettings">
+        <i class="fas fa-floppy-disk"></i> Save Settings
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── CATEGORIES PANEL ─── -->
+  <div class="panel" id="panel-categories">
+    <div class="glass">
+      <div class="card-title"><span class="card-title-dot" style="background:var(--green);"></span>Manage Categories</div>
+      <div style="display:flex;gap:10px;margin-bottom:18px;">
+        <input type="text" id="catInput" placeholder="New category name" style="flex:1;margin:0;">
+        <button class="btn-add" id="addCatBtn"><i class="fas fa-plus"></i> Add</button>
+      </div>
+      <div class="cat-chips" id="catList">
+        <div class="skel" style="width:80px;height:32px;border-radius:99px;"></div>
+        <div class="skel" style="width:100px;height:32px;border-radius:99px;"></div>
+        <div class="skel" style="width:70px;height:32px;border-radius:99px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── PUBLISH PANEL ─── -->
+  <div class="panel" id="panel-publish">
+    <div class="glass">
+      <div class="card-title"><span class="card-title-dot" style="background:var(--green);"></span>Publish New Video</div>
+      <div class="grid2">
+        <div class="field">
+          <label>Title</label>
+          <input type="text" id="vTitle" placeholder="Enter video title">
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select id="vCat"></select>
+        </div>
+        <div class="field">
+          <label>Ads Required to Unlock</label>
+          <input type="number" id="vAds" placeholder="e.g. 3" min="1">
+        </div>
+        <div class="field">
+          <label>Thumbnail URL</label>
+          <input type="url" id="vThumb" placeholder="https://...">
+        </div>
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea id="vDesc" placeholder="Write a short description..."></textarea>
+      </div>
+      <div class="field">
+        <label>Download / Watch Link</label>
+        <input type="url" id="vLink" placeholder="https://...">
+      </div>
+      <button class="btn-success" id="pubBtn">
+        <i class="fas fa-circle-play"></i> Publish Video
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── INVENTORY PANEL ─── -->
+  <div class="panel" id="panel-inventory">
+    <div class="stats-strip" id="stats-strip">
+      <div class="stat-box">
+        <div class="stat-num col-v" id="stat-total">—</div>
+        <div class="stat-lbl">Videos</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num col-g" id="stat-views">—</div>
+        <div class="stat-lbl">Total Views</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num col-a" id="stat-cats">—</div>
+        <div class="stat-lbl">Categories</div>
+      </div>
+    </div>
+    <div class="glass">
+      <div class="card-title" style="margin-bottom:14px;">
+        <span class="card-title-dot" style="background:var(--amber);"></span>Video Library
+        <span style="margin-left:auto;font-size:10px;color:var(--text3);font-weight:700;" id="inv-count"></span>
+      </div>
+      <div id="fileDisplay">
+        <div class="inv-item" style="opacity:.5;">
+          <div class="skel inv-thumb"></div>
+          <div class="inv-info">
+            <div class="skel" style="height:12px;width:70%;margin-bottom:7px;"></div>
+            <div class="skel" style="height:9px;width:40%;"></div>
+          </div>
+        </div>
+        <div class="inv-item" style="opacity:.3;">
+          <div class="skel inv-thumb"></div>
+          <div class="inv-info">
+            <div class="skel" style="height:12px;width:55%;margin-bottom:7px;"></div>
+            <div class="skel" style="height:9px;width:35%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- EDIT MODAL -->
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title"><i class="fas fa-pen-to-square" style="color:var(--purple2);margin-right:7px;"></i>Edit Video</span>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <input type="hidden" id="editId">
+    <div class="field"><label>Title</label><input type="text" id="editTitle"></div>
+    <div class="grid2">
+      <div class="field"><label>Category</label><select id="editCat"></select></div>
+      <div class="field"><label>Ads Required</label><input type="number" id="editReq" min="1"></div>
+    </div>
+    <div class="field"><label>Thumbnail URL</label><input type="url" id="editThumb"></div>
+    <div class="field"><label>Description</label><textarea id="editDesc"></textarea></div>
+    <div class="field"><label>Download Link</label><input type="url" id="editLink"></div>
+    <div style="display:flex;gap:10px;margin-top:6px;">
+      <button class="btn-primary" onclick="saveEdit()" style="flex:1;"><i class="fas fa-floppy-disk"></i> Save Changes</button>
+      <button onclick="closeModal()" style="padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--card-border);color:var(--text2);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:12px;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore,doc,setDoc,getDoc,collection,addDoc,getDocs,deleteDoc,serverTimestamp,query,orderBy,updateDoc,increment }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+/* ── FIREBASE CONFIG (same as your app) ── */
+const firebaseConfig = {
+  apiKey: "AIzaSyACSM3yj_7oj_nm1FTa-EH9-RyeF0k3VyU",
+  authDomain: "cineflix-universe.firebaseapp.com",
+  projectId: "cineflix-universe",
+  storageBucket: "cineflix-universe.firebasestorage.app",
+  messagingSenderId: "387496004176",
+  appId: "1:387496004176:web:73a9bfa510c6d4db07df55"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+const auth = getAuth(app);
+// Email login — no hardcoded email needed
+
+/* ── UI HELPERS ── */
+const $  = id => document.getElementById(id);
+let toastTimer;
+window.showToast = (msg,type='ok') => {
+  const t = $('toast'); const s = $('toast-msg');
+  t.className = 'toast show ' + type;
+  t.querySelector('i').className = type==='ok'?'fas fa-check-circle':'fas fa-circle-exclamation';
+  s.textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'),2800);
+};
+
+window.switchTab = (tab) => {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['settings','categories','publish','inventory'][i]===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  $('panel-'+tab).classList.add('active');
+};
+
+window.toggleAdBoxes = () => {
+  const v = $('activeNetwork').value;
+  $('box-adsgram').classList.toggle('show', v==='adsgram');
+  $('box-monetag').classList.toggle('show', v==='monetag');
+};
+
+/* ── AUTH ── */
+onAuthStateChanged(auth, async (u) => {
+  if(u){
+    $('auth-gate').classList.add('hidden');
+    $('top-bar').classList.add('show');
+    $('app').classList.add('show');
+    // Set avatar
+    $('bar-name').textContent = u.displayName?.split(' ')[0] || 'Admin';
+    $('bar-av-letter').textContent = (u.displayName||'A')[0].toUpperCase();
+    if(u.photoURL){ const img=$('bar-av-img'); img.src=u.photoURL; img.style.display='block'; $('bar-av-letter').style.display='none'; }
+    await loadAll();
+  } else {
+    $('auth-gate').classList.remove('hidden');
+    $('top-bar').classList.remove('show');
+    $('app').classList.remove('show');
+  }
+});
+$('loginBtn').onclick = async () => {
+  const email = $('loginEmail').value.trim();
+  const pass = $('loginPassword').value;
+  const errEl = $('loginError');
+  if(!email || !pass){ errEl.textContent='Email ও Password দাও!'; errEl.style.display='block'; return; }
+  errEl.style.display='none';
+  $('loginBtn').innerHTML='<i class="fas fa-spinner fa-spin"></i> Logging in...';
+  $('loginBtn').disabled=true;
+  try{
+    await signInWithEmailAndPassword(auth, email, pass);
+  }catch(e){
+    errEl.textContent = e.code==='auth/invalid-credential' ? 'Email বা Password ভুল!' : e.message;
+    errEl.style.display='block';
+    $('loginBtn').innerHTML='<i class="fas fa-right-to-bracket"></i> Login';
+    $('loginBtn').disabled=false;
+  }
+};
+$('logoutBtn').onclick = () => signOut(auth);
+
+/* ── LOAD ALL ── */
+let allCats = [];
+async function loadAll(){
+  await Promise.all([loadSettings(), loadCats(), loadInventory()]);
+}
+
+/* ── SETTINGS ── */
+async function loadSettings(){
+  try{
+    const s = await getDoc(doc(db,'settings','general'));
+    if(s.exists()){
+      const d=s.data();
+      $('siteName').value   = d.siteName||'';
+      $('headingText').value= d.headingText||'';
+      $('supportLink').value= d.supportLink||'';
+      $('tutorialLink').value= d.tutorialLink||'';
+      $('activeNetwork').value = d.activeNetwork||'adsgram';
+      $('adsgramId').value  = d.adsgramId||'';
+      $('monetagId').value  = d.monetagId||'';
+      $('timerVal').value   = d.timerDuration!=null?d.timerDuration:10;
+      toggleAdBoxes();
+    }
+  }catch(e){ showToast('Failed to load settings','err'); }
+}
+
+$('saveSettings').onclick = async () => {
+  const btn = $('saveSettings');
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Saving...';
+  btn.disabled=true;
+  try{
+    await setDoc(doc(db,'settings','general'),{
+      siteName:    $('siteName').value.trim(),
+      headingText: $('headingText').value.trim(),
+      supportLink: $('supportLink').value.trim(),
+      tutorialLink:$('tutorialLink').value.trim(),
+      activeNetwork:$('activeNetwork').value,
+      adsgramId:   $('adsgramId').value.trim(),
+      monetagId:   $('monetagId').value.trim(),
+      timerDuration:parseInt($('timerVal').value)||0,
+      adCountdown: parseInt($('timerVal').value)||0
+    },{merge:true});
+    showToast('Settings saved ✓','ok');
+  }catch(e){ showToast('Save failed: '+e.message,'err'); }
+  finally{ btn.innerHTML='<i class="fas fa-floppy-disk"></i> Save Settings'; btn.disabled=false; }
+};
+
+/* ── CATEGORIES ── */
+async function loadCats(){
+  try{
+    const snap = await getDocs(collection(db,'categories'));
+    allCats=[];
+    snap.forEach(d=>allCats.push({id:d.id,...d.data()}));
+    renderCats();
+    populateCatSelects();
+    $('stat-cats').textContent = allCats.length;
+  }catch(e){}
+}
+
+function renderCats(){
+  const el = $('catList');
+  el.innerHTML = allCats.length ? allCats.map(c=>`
+    <div class="cat-chip">
+      <i class="fas fa-tag" style="font-size:9px;color:var(--purple2);"></i>
+      ${c.name}
+      <button class="cat-chip-del" onclick="delCat('${c.id}')"><i class="fas fa-times"></i></button>
+    </div>
+  `).join('') : '<span style="font-size:12px;color:var(--text3);font-weight:600;">No categories yet</span>';
+}
+
+function populateCatSelects(){
+  const opts = `<option value="All">All</option>` + allCats.map(c=>`<option value="${c.name}">${c.name}</option>`).join('');
+  $('vCat').innerHTML = opts;
+  $('editCat').innerHTML = opts;
+}
+
+$('addCatBtn').onclick = async () => {
+  const v = $('catInput').value.trim();
+  if(!v) return;
+  try{
+    await addDoc(collection(db,'categories'),{name:v});
+    $('catInput').value='';
+    await loadCats();
+    showToast('Category added ✓');
+  }catch(e){ showToast('Error: '+e.message,'err'); }
+};
+
+window.delCat = async (id) => {
+  if(!confirm('Delete this category?')) return;
+  try{
+    await deleteDoc(doc(db,'categories',id));
+    await loadCats();
+    showToast('Category removed');
+  }catch(e){ showToast('Error','err'); }
+};
+
+/* ── PUBLISH ── */
+$('pubBtn').onclick = async () => {
+  const title = $('vTitle').value.trim();
+  const link  = $('vLink').value.trim();
+  if(!title||!link){ showToast('Title & link required','err'); return; }
+  const btn=$('pubBtn');
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Publishing...';
+  btn.disabled=true;
+  try{
+    await addDoc(collection(db,'files'),{
+      title,
+      category:   $('vCat').value,
+      requiredAds:parseInt($('vAds').value)||1,
+      thumbnailUrl:$('vThumb').value.trim(),
+      description:$('vDesc').value.trim(),
+      downloadUrl:link,
+      views:0,
+      createdAt:serverTimestamp()
+    });
+    ['vTitle','vAds','vThumb','vDesc','vLink'].forEach(id=>$(id).value='');
+    showToast('Video published ✓','ok');
+    await loadInventory();
+    switchTab('inventory');
+  }catch(e){ showToast('Error: '+e.message,'err'); }
+  finally{ btn.innerHTML='<i class="fas fa-circle-play"></i> Publish Video'; btn.disabled=false; }
+};
+
+/* ── INVENTORY ── */
+let allFiles=[];
+async function loadInventory(){
+  try{
+    const snap = await getDocs(query(collection(db,'files'),orderBy('createdAt','desc')));
+    allFiles=[];
+    snap.forEach(d=>allFiles.push({id:d.id,...d.data()}));
+    renderInventory();
+    const totalViews = allFiles.reduce((a,f)=>a+(f.views||0),0);
+    $('stat-total').textContent = allFiles.length;
+    $('stat-views').textContent = totalViews>999 ? (totalViews/1000).toFixed(1)+'K' : totalViews;
+    $('inv-count').textContent  = allFiles.length + ' items';
+  }catch(e){ showToast('Failed to load inventory','err'); }
+}
+
+function renderInventory(){
+  const el = $('fileDisplay');
+  if(!allFiles.length){
+    el.innerHTML=`<div class="empty-state"><i class="fas fa-box-open"></i><p>No videos published yet</p></div>`;
+    return;
+  }
+  el.innerHTML = allFiles.map(f=>`
+    <div class="inv-item">
+      <img class="inv-thumb" src="${f.thumbnailUrl||''}" alt="" onerror="this.src=''">
+      <div class="inv-info">
+        <div class="inv-title">${f.title||'Untitled'}</div>
+        <div class="inv-meta">
+          <span class="inv-badge badge-views"><i class="fas fa-eye"></i>${(f.views||0).toLocaleString()} views</span>
+          ${f.category?`<span class="inv-badge badge-cat">${f.category}</span>`:''}
+          <span class="inv-badge" style="background:rgba(245,158,11,.1);color:#fbbf24;border-color:rgba(245,158,11,.2);">
+            <i class="fas fa-video"></i>${f.requiredAds||0} ads
+          </span>
+        </div>
+      </div>
+      <div class="inv-actions">
+        <button class="btn-sm btn-edit" onclick="openEdit('${f.id}')"><i class="fas fa-pen"></i></button>
+        <button class="btn-sm btn-del" onclick="delFile('${f.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── EDIT ── */
+window.openEdit = async (id) => {
+  try{
+    const d = await getDoc(doc(db,'files',id));
+    if(!d.exists()) return;
+    const f = d.data();
+    $('editId').value    = id;
+    $('editTitle').value = f.title||'';
+    $('editCat').value   = f.category||'All';
+    $('editReq').value   = f.requiredAds||1;
+    $('editThumb').value = f.thumbnailUrl||'';
+    $('editDesc').value  = f.description||'';
+    $('editLink').value  = f.downloadUrl||'';
+    $('modal').classList.add('show');
+  }catch(e){ showToast('Failed to load','err'); }
+};
+window.closeModal = () => $('modal').classList.remove('show');
+$('modal').onclick = e => { if(e.target===$('modal')) closeModal(); };
+
+window.saveEdit = async () => {
+  const id = $('editId').value;
+  try{
+    await updateDoc(doc(db,'files',id),{
+      title:       $('editTitle').value.trim(),
+      category:    $('editCat').value,
+      requiredAds: parseInt($('editReq').value)||1,
+      thumbnailUrl:$('editThumb').value.trim(),
+      description: $('editDesc').value.trim(),
+      downloadUrl: $('editLink').value.trim()
+    });
+    closeModal();
+    await loadInventory();
+    showToast('Changes saved ✓','ok');
+  }catch(e){ showToast('Update failed','err'); }
+};
+
+window.delFile = async (id) => {
+  if(!confirm('Delete this video?')) return;
+  try{
+    await deleteDoc(doc(db,'files',id));
+    await loadInventory();
+    showToast('Video deleted');
+  }catch(e){ showToast('Error','err'); }
+};
+</script>
+</body>
+</html>
